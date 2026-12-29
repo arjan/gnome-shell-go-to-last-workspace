@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+    tags: ["v*", "[0-9]*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # Newest released GNOME Shell. Shexli 0.2.1 calls anything above 50 an
+  # "implausible future release"; see the Shexli step.
+  LATEST_GNOME: "51"
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: ESLint
+        run: |
+          npm ci
+          npm run lint
+
+      - name: Check the settings schema
+        run: |
+          command -v glib-compile-schemas || { sudo apt-get update && sudo apt-get install -y libglib2.0-bin; }
+          glib-compile-schemas --strict --dry-run schemas/
+
+      - name: Build the extension zip
+        run: zip -r extension.zip metadata.json extension.js prefs.js schemas/*.xml
+
+      - name: Install Shexli
+        run: |
+          python3 -m venv venv
+          venv/bin/pip install -U shexli
+
+      # Shexli exits 0 even when it finds errors, so fail on them here.
+      - name: Shexli
+        run: |
+          venv/bin/shexli extension.zip
+          venv/bin/shexli --format json extension.zip > shexli.json
+          python3 - <<'PY'
+          import json, os, sys
+
+          latest = int(os.environ["LATEST_GNOME"])
+          versions = json.load(open("metadata.json"))["shell-version"]
+          released = all(v.isdigit() and int(v) <= latest for v in versions)
+
+          errors = [
+              f["rule_id"]
+              for f in json.load(open("shexli.json"))["findings"]
+              if f["severity"] == "error"
+              and not (f["rule_id"] == "EGO-M-004" and released)
+          ]
+          if errors:
+              sys.exit(f"Shexli errors: {', '.join(errors)}")
+          print("No Shexli errors.")
+          PY
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: extension-zip
+          path: extension.zip
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: lint
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: extension-zip
+
+      - name: Attach the zip to a GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          zip=go-to-last-workspace-$GITHUB_REF_NAME.zip
+          mv extension.zip "$zip"
+          gh release create "$GITHUB_REF_NAME" "$zip" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
