@@ -7,11 +7,11 @@ It installs a keybinding which defaults to `<Super>Escape`. Repeatedly
 pressing the shortcut key causes the active workspace to toggle
 between the last two selected workspaces.
 
-**NOTE:** This latest version v12 of the extension only supports Gnome 45.
+The latest version supports GNOME 45 to 51.
 
 ## Installation
 
-### For latest release supporting Gnome 45:
+### For GNOME 45 and newer:
 
 Use GNU make:
 
@@ -21,7 +21,7 @@ To just pack/build the extension without installation
 
     make build
 
-### For Gnome verions 3.28 to 44:
+### For GNOME versions 3.28 to 44:
 
 * Grab the extension from **[Gnome Extensions](https://extensions.gnome.org/extension/1089/go-to-last-workspace/)**
 
