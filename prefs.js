@@ -108,3 +108,21 @@ const isValidBinding$1 = (mask, keyval) => {
         keyvalIsForbidden$1(keyval)))
   );
 };
+
+// Keys that Shift alone does not make safe to grab (same list as GNOME Settings).
+const keyvalIsForbidden$1 = (keyval) => {
+  return [
+    Gdk.KEY_Home,
+    Gdk.KEY_Left,
+    Gdk.KEY_Up,
+    Gdk.KEY_Right,
+    Gdk.KEY_Down,
+    Gdk.KEY_Page_Up,
+    Gdk.KEY_Page_Down,
+    Gdk.KEY_End,
+    Gdk.KEY_Tab,
+    Gdk.KEY_KP_Enter,
+    Gdk.KEY_Return,
+    Gdk.KEY_Mode_switch,
+  ].includes(keyval);
+};
