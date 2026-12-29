@@ -51,7 +51,7 @@ export default class GoToLastWorkspacePrefs extends ExtensionPreferences {
         content,
       });
       editor.add_controller(ctl);
-      ctl.connect("key-pressed", (_, keyval, keycode, state) => {
+      ctl.connect("key-pressed", (_controller, keyval, keycode, state) => {
         let mask = state & Gtk.accelerator_get_default_mod_mask();
         mask &= ~Gdk.ModifierType.LOCK_MASK;
         if (!mask && keyval === Gdk.KEY_Escape) {
