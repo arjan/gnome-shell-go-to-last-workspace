@@ -51,7 +51,7 @@ export default class GoToLastWorkspacePrefs extends ExtensionPreferences {
         content,
       });
       editor.add_controller(ctl);
-      ctl.connect("key-pressed", (_, keyval, keycode, state) => {
+      ctl.connect("key-pressed", (_controller, keyval, keycode, state) => {
         let mask = state & Gtk.accelerator_get_default_mod_mask();
         mask &= ~Gdk.ModifierType.LOCK_MASK;
         if (!mask && keyval === Gdk.KEY_Escape) {
@@ -107,4 +107,22 @@ const isValidBinding$1 = (mask, keyval) => {
         (keyval === Gdk.KEY_space && mask === 0) ||
         keyvalIsForbidden$1(keyval)))
   );
+};
+
+// Keys that Shift alone does not make safe to grab (same list as GNOME Settings).
+const keyvalIsForbidden$1 = (keyval) => {
+  return [
+    Gdk.KEY_Home,
+    Gdk.KEY_Left,
+    Gdk.KEY_Up,
+    Gdk.KEY_Right,
+    Gdk.KEY_Down,
+    Gdk.KEY_Page_Up,
+    Gdk.KEY_Page_Down,
+    Gdk.KEY_End,
+    Gdk.KEY_Tab,
+    Gdk.KEY_KP_Enter,
+    Gdk.KEY_Return,
+    Gdk.KEY_Mode_switch,
+  ].includes(keyval);
 };

@@ -34,7 +34,7 @@ export default class GoToLastWorkspace extends Extension {
     this.signals.push(
       global.workspace_manager.connect(
         "workspace-switched",
-        function (display, prev, current, direction) {
+        function (display, prev, current) {
           lastWorkspace = currentWorkspace;
           currentWorkspace = current;
         },
